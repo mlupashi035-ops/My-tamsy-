@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Will You Be My Valentine?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  overflow-x:hidden;
+  background: linear-gradient(135deg,#8b0000,#ff1a1a,#b30000);
+  color:white;
+  text-align:center;
+}
+
+/* Envelope Screen */
+#envelopeScreen {
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+.envelope {
+  font-size:100px;
+  cursor:pointer;
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0%{transform:scale(1);}
+  50%{transform:scale(1.15);}
+  100%{transform:scale(1);}
+}
+
+/* Main Content Hidden Initially */
+#mainContent {
+  display:none;
+  padding:20px;
+  animation:fadeIn 2s forwards;
+}
+@keyframes fadeIn {
+  from{opacity:0;}
+  to{opacity:1;}
+}
+
+/* Floating hearts */
+.hearts::before {
+  content:"❤️ 💖 💕 💘 💓 ❤️";
+  position:fixed;
+  top:-10%;
+  left:0;
+  width:100%;
+  font-size:25px;
+  animation:floatHearts 15s linear infinite;
+  opacity:0.3;
+}
+@keyframes floatHearts {
+  0%{transform:translateY(0);}
+  100%{transform:translateY(120vh);}
+}
+
+/* Heart photo grid */
+.photo-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:20px;
+  justify-items:center;
+  margin-top:30px;
+}
+.heart-frame {
+  width:160px;
+  height:160px;
+  position:relative;
+  transform: rotate(-45deg);
+  background:#ff4d6d;
+}
+.heart-frame:before,
+.heart-frame:after {
+  content:"";
+  width:160px;
+  height:160px;
+  background:#ff4d6d;
+  border-radius:50%;
+  position:absolute;
+}
+.heart-frame:before { top:-80px; left:0; }
+.heart-frame:after { left:80px; top:0; }
+.heart-frame img {
+  width:140px;
+  height:140px;
+  object-fit:cover;
+  position:absolute;
+  top:10px;
+  left:10px;
+  transform: rotate(45deg);
+  border-radius:10px;
+}
+
+/* Buttons */
+.yes-btn {
+  margin-top:30px;
+  padding:12px 30px;
+  font-size:18px;
+  background:white;
+  color:#8b0000;
+  border:none;
+  border-radius:30px;
+  cursor:pointer;
+  transition:0.3s;
+}
+.yes-btn:hover {
+  transform:scale(1.1);
+}
+
+/* Typewriter */
+.typewriter {
+  margin-top:20px;
+  font-size:18px;
+  min-height:50px;
+}
+
+/* Fireworks screen */
+#yesScreen {
+  display:none;
+  width:100vw;
+  height:100vh;
+  position:fixed;
+  top:0;
+  left:0;
+  background:linear-gradient(135deg,#ff1a1a,#8b0000);
+  color:white;
+  text-align:center;
+  overflow:hidden;
+}
+#yesScreen h1 {
+  position:absolute;
+  top:40%;
+  width:100%;
+  font-size:50px;
+  text-shadow: 2px 2px 10px #ff4d6d;
+  animation:popText 1s ease forwards;
+}
+@keyframes popText {
+  0% { transform: scale(0); opacity:0; }
+  100% { transform: scale(1.2); opacity:1; }
+}
+#yesScreen canvas {position:absolute; top:0; left:0; width:100%; height:100%; z-index:-1;}
+</style>
+</head>
+<body>
+
+<!-- Floating Hearts -->
+<div class="hearts"></div>
+
+<!-- Envelope -->
+<div id="envelopeScreen">
+  <div class="envelope" onclick="openEnvelope()">💌</div>
+  <h2>Open Me, Tamsy ❤️</h2>
+</div>
+
+<!-- Main Content -->
+<div id="mainContent">
+  <audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <h1>Mabanse Lupashi ❤️ Tamsy</h1>
+  <h3>Miles apart, but forever connected 💕</h3>
+
+  <p id="typeMessage" class="typewriter"></p>
+
+  <!-- Photos -->
+  <div class="photo-grid">
+    <div class="heart-frame"><img src="photo1.jpg"></div>
+    <div class="heart-frame"><img src="photo2.jpg"></div>
+    <div class="heart-frame"><img src="photo3.jpg"></div>
+    <div class="heart-frame"><img src="photo4.jpg"></div>
+  </div>
+
+  <p class="question">Will you be my Valentine, Tamsy? 💘</p>
+
+  <button class="yes-btn" onclick="showYesScreen()">YES 💖</button>
+</div>
+
+<!-- YES Fireworks Screen -->
+<div id="yesScreen">
+  <h1>She Said YES!!! 💖🎆</h1>
+  <canvas id="fireworks"></canvas>
+  <div class="hearts"></div>
+</div>
+
+<script>
+// Envelope opens
+const message = "Tamsy, no matter the distance between us, my heart beats only for you. Every day I thank God for you. I choose you today and always. ❤️";
+let i=0;
+function typeWriter() {
+  if(i<message.length){
+    document.getElementById("typeMessage").innerHTML+=message.charAt(i);
+    i++;
+    setTimeout(typeWriter,40);
+  }
+}
+function openEnvelope(){
+  document.getElementById("envelopeScreen").style.display="none";
+  document.getElementById("mainContent").style.display="block";
+  document.getElementById("bgMusic").play();
+  typeWriter();
+}
+
+// Show YES page
+function showYesScreen(){
+  document.getElementById("mainContent").style.display="none";
+  document.getElementById("yesScreen").style.display="block";
+  document.getElementById("bgMusic").play();
+  startFireworks();
+}
+
+// Fireworks animation
+function startFireworks(){
+  const canvas = document.getElementById('fireworks');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  class Firework{
+    constructor(){
+      this.x = Math.random()*canvas.width;
+      this.y = canvas.height;
+      this.targetY = Math.random()*canvas.height/2;
+      this.particles=[];
+      this.color=`hsl(${Math.random()*360},100%,60%)`;
+      this.exploded=false;
+    }
+    update(){
+      if(this.y>this.targetY && !this.exploded){this.y-=5;}
+      else if(!this.exploded){this.explode(); this.exploded=true;}
+      this.particles.forEach(p=>p.update());
+    }
+    explode(){for(let i=0;i<50;i++){this.particles.push(new Particle(this.x,this.y,this.color));}}
+    draw(){if(!this.exploded){ctx.beginPath();ctx.arc(this.x,this.y,3,0,2*Math.PI);ctx.fillStyle=this.color;ctx.fill();}
+      this.particles.forEach(p=>p.draw());
+    }
+  }
+  class Particle{
+    constructor(x,y,color){this.x=x; this.y=y; this.color=color; this.vx=Math.random()*6-3; this.vy=Math.random()*-6-2; this.alpha=1;}
+    update(){this.x+=this.vx; this.y+=this.vy; this.alpha-=0.02;}
+    draw(){ctx.globalAlpha=this.alpha; ctx.beginPath(); ctx.arc(this.x,this.y,3,0,2*Math.PI); ctx.fillStyle=this.color; ctx.fill(); ctx.globalAlpha=1;}
+  }
+
+  let fireworks=[];
+  function animate(){
+    ctx.fillStyle="rgba(139,0,0,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    if(Math.random()<0.05){fireworks.push(new Firework());}
+    fireworks.forEach((f,i)=>{
+      f.update();
+      f.draw();
+      if(f.exploded && f.particles.length==0){fireworks.splice(i,1);}
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+  window.addEventListener('resize',()=>{canvas.width=window.innerWidth; canvas.height=window.innerHeight;});
+}
+</script>
+  </body>
